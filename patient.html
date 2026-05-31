@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Dashboard — MediVault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "DM Sans", sans-serif;
+        background-color: #f4f9f8;
+      }
+      .bg-patient-dark {
+        background-color: #004346;
+      }
+      .text-patient-dark {
+        color: #004346;
+      }
+    </style>
+  </head>
+  <body class="hidden" id="dashboard-body">
+    <nav
+      class="bg-patient-dark text-white px-6 py-4 flex justify-between items-center shadow-md"
+    >
+      <div class="text-xl font-bold tracking-wide">
+        Medi<span class="text-[#7FA89A]">Vault</span> Patient
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-sm font-medium" id="user-greeting">Loading...</span>
+        <button
+          id="logoutBtn"
+          class="bg-white text-patient-dark px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-100 transition"
+        >
+          Logout
+        </button>
+      </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto mt-10 px-6 pb-20">
+      <h1 class="text-3xl font-bold text-patient-dark mb-6">
+        Your Health Records
+      </h1>
+
+      <div
+        class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-10"
+      >
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">
+          Secure Document Upload
+        </h3>
+        <p class="text-sm text-gray-500 mb-4">
+          Upload lab results, prescriptions, or scans (PDF, PNG, JPG). Max 20MB.
+        </p>
+
+        <div class="flex items-center gap-4">
+          <input
+            type="file"
+            id="fileInput"
+            accept=".pdf, .png, .jpg, .jpeg"
+            class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#EAF5F2] file:text-[#004346] hover:file:bg-[#d6eae4] cursor-pointer"
+          />
+          <button
+            id="uploadBtn"
+            class="bg-patient-dark text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#003366] transition whitespace-nowrap"
+          >
+            Upload File
+          </button>
+        </div>
+        <div id="uploadMsg" class="mt-3 text-sm font-medium"></div>
+      </div>
+
+      <div class="mb-10">
+        <h2 class="text-2xl font-bold text-patient-dark mb-4 border-b pb-2">
+          Your Uploaded Documents
+        </h2>
+        <div
+          id="documentGallery"
+          class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6"
+        >
+          <p class="text-gray-500 text-sm italic col-span-full">
+            Loading your records...
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6"
+      >
+        <h2 class="text-xl font-bold text-patient-dark mb-2">
+          Manage Doctor Access
+        </h2>
+        <p class="text-sm text-gray-500 mb-4">
+          Grant temporary 24-hour access to specific medical professionals.
+        </p>
+        <div id="doctorAccessList" class="space-y-3">
+          <p class="text-sm text-gray-500 italic">Loading doctors...</p>
+        </div>
+      </div>
+
+      <div
+        class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-10"
+      >
+        <h2 class="text-xl font-bold text-patient-dark mb-2">
+          Manage Hospital Access
+        </h2>
+        <p class="text-sm text-gray-500 mb-4">
+          Grant temporary 24-hour access to entire hospital networks.
+        </p>
+        <div id="hospitalAccessList" class="space-y-3">
+          <p class="text-sm text-gray-500 italic">Loading hospitals...</p>
+        </div>
+      </div>
+    </main>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+
+    <script>
+      // 1. Verify Authentication on Page Load
+      async function checkAuthAndLoadData() {
+        const {
+          data: { session },
+          error,
+        } = await supabaseClient.auth.getSession();
+
+        if (!session) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        document.getElementById("dashboard-body").classList.remove("hidden");
+
+        const { data: profile } = await supabaseClient
+          .from("profiles")
+          .select("name")
+          .eq("id", session.user.id)
+          .single();
+
+        if (profile) {
+          document.getElementById("user-greeting").innerText =
+            `Hello, ${profile.name}`;
+        }
+
+        const userId = session.user.id;
+
+        // Automatically fetch everything!
+        loadDocuments(userId);
+        loadDoctorAccess(userId);
+        loadHospitalAccess(userId);
+      }
+
+      // 2. Fetch and Display the Patient's Documents
+      async function loadDocuments(userId) {
+        const gallery = document.getElementById("documentGallery");
+        gallery.innerHTML =
+          '<p class="text-gray-500 text-sm italic col-span-full">Fetching records...</p>';
+
+        try {
+          const { data: files, error: listError } = await supabaseClient.storage
+            .from("medical-records")
+            .list(userId);
+          if (listError) throw listError;
+
+          gallery.innerHTML = "";
+
+          if (!files || files.length === 0) {
+            gallery.innerHTML =
+              '<p class="text-gray-500 text-sm italic col-span-full">Your vault is empty. Upload a document above.</p>';
+            return;
+          }
+
+          for (const file of files) {
+            if (file.name.startsWith(".")) continue; // Skip hidden system files
+
+            const filePath = `${userId}/${file.name}`;
+
+            const { data: urlData, error: urlError } =
+              await supabaseClient.storage
+                .from("medical-records")
+                .createSignedUrl(filePath, 3600);
+            if (urlError) throw urlError;
+
+            const secureUrl = urlData.signedUrl;
+            const isImage = file.name.match(/\.(jpeg|jpg|gif|png)$/i);
+
+            const card = document.createElement("div");
+            card.className =
+              "bg-white p-3 rounded-lg shadow-sm border border-gray-200 flex flex-col items-center text-center hover:shadow-md transition";
+
+            if (isImage) {
+              card.innerHTML = `
+              <div class="h-28 w-full bg-gray-100 rounded mb-2 overflow-hidden flex items-center justify-center">
+                <img src="${secureUrl}" alt="${file.name}" class="object-cover h-full w-full" />
+              </div>
+              <p class="text-xs font-medium text-gray-700 truncate w-full mb-2" title="${file.name}">${file.name}</p>
+              <a href="${secureUrl}" target="_blank" class="w-full bg-[#EAF5F2] text-[#004346] text-xs py-1.5 rounded hover:bg-[#d6eae4] font-semibold transition">View Image</a>
+            `;
+            } else {
+              card.innerHTML = `
+              <div class="h-28 w-full bg-[#EAF5F2] rounded mb-2 flex flex-col items-center justify-center">
+                <span class="text-3xl mb-1">📄</span>
+                <span class="text-[10px] font-bold text-[#004346] uppercase">PDF Document</span>
+              </div>
+              <p class="text-xs font-medium text-gray-700 truncate w-full mb-2" title="${file.name}">${file.name}</p>
+              <a href="${secureUrl}" target="_blank" class="w-full bg-[#EAF5F2] text-[#004346] text-xs py-1.5 rounded hover:bg-[#d6eae4] font-semibold transition">Open File</a>
+            `;
+            }
+            gallery.appendChild(card);
+          }
+        } catch (error) {
+          gallery.innerHTML = `<p class="text-red-500 text-sm col-span-full">Failed to load documents: ${error.message}</p>`;
+        }
+      }
+
+      // 3. Handle File Uploads
+      document
+        .getElementById("uploadBtn")
+        .addEventListener("click", async () => {
+          const fileInput = document.getElementById("fileInput");
+          const uploadMsg = document.getElementById("uploadMsg");
+          const uploadBtn = document.getElementById("uploadBtn");
+
+          if (fileInput.files.length === 0) {
+            uploadMsg.innerText = "⚠️ Please select a file first.";
+            uploadMsg.style.color = "#dc2626";
+            return;
+          }
+
+          const file = fileInput.files[0];
+
+          // Security Checks
+          const MAX_SIZE_IN_BYTES = 20 * 1024 * 1024;
+          if (file.size > MAX_SIZE_IN_BYTES) {
+            uploadMsg.innerText = "❌ File is too large. Maximum size is 20MB.";
+            uploadMsg.style.color = "#dc2626";
+            fileInput.value = "";
+            return;
+          }
+
+          const allowedTypes = [
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "image/jpg",
+          ];
+          if (!allowedTypes.includes(file.type)) {
+            uploadMsg.innerText =
+              "❌ Invalid file type. Only PDFs and Images (JPG/PNG) are allowed.";
+            uploadMsg.style.color = "#dc2626";
+            fileInput.value = "";
+            return;
+          }
+
+          uploadBtn.innerText = "Uploading...";
+          uploadBtn.disabled = true;
+          uploadMsg.innerText = "";
+
+          try {
+            const {
+              data: { session },
+            } = await supabaseClient.auth.getSession();
+            if (!session) throw new Error("Not logged in.");
+
+            const userId = session.user.id;
+            const fileExt = file.name.split(".").pop();
+            const uniqueFileName = `${Date.now()}.${fileExt}`;
+            const filePath = `${userId}/${uniqueFileName}`;
+
+            const { error } = await supabaseClient.storage
+              .from("medical-records")
+              .upload(filePath, file);
+            if (error) throw error;
+
+            uploadMsg.innerText = "✅ Document safely stored in your vault!";
+            uploadMsg.style.color = "#16a34a";
+            fileInput.value = "";
+
+            // Automatically refresh the gallery!
+            loadDocuments(userId);
+          } catch (error) {
+            uploadMsg.innerText = "❌ Upload failed: " + error.message;
+            uploadMsg.style.color = "#dc2626";
+          } finally {
+            uploadBtn.innerText = "Upload File";
+            uploadBtn.disabled = false;
+          }
+        });
+
+      // 4. Load & Manage Doctor Access
+      async function loadDoctorAccess(userId) {
+        const container = document.getElementById("doctorAccessList");
+
+        const { data: doctors } = await supabaseClient
+          .from("profiles")
+          .select("id, name")
+          .eq("role", "doctor");
+
+        const { data: consents } = await supabaseClient
+          .from("doctor_patient_consent")
+          .select("doctor_id")
+          .eq("patient_id", userId)
+          .gt("expires_at", new Date().toISOString());
+
+        container.innerHTML = "";
+
+        if (!doctors || doctors.length === 0) {
+          container.innerHTML =
+            '<p class="text-sm text-gray-500 italic">No doctors registered in the network.</p>';
+          return;
+        }
+
+        doctors.forEach((doc) => {
+          const hasAccess = consents.find((c) => c.doctor_id === doc.id);
+          const div = document.createElement("div");
+          div.className =
+            "flex justify-between items-center p-3 bg-gray-50 rounded-lg border";
+          div.innerHTML = `
+          <span class="font-medium text-sm">👨‍⚕️ Dr. ${doc.name}</span>
+          <button class="px-3 py-1 rounded text-xs font-bold ${hasAccess ? "bg-red-100 text-red-700 hover:bg-red-200" : "bg-green-100 text-green-700 hover:bg-green-200"} transition" 
+                  onclick="toggleAccess('${doc.id}', ${!!hasAccess})">
+            ${hasAccess ? "Revoke Access" : "Grant Access"}
+          </button>
+        `;
+          container.appendChild(div);
+        });
+      }
+
+      async function toggleAccess(doctorId, currentlyHasAccess) {
+        const {
+          data: { session },
+        } = await supabaseClient.auth.getSession();
+
+        if (currentlyHasAccess) {
+          await supabaseClient
+            .from("doctor_patient_consent")
+            .delete()
+            .eq("doctor_id", doctorId)
+            .eq("patient_id", session.user.id);
+        } else {
+          const expiresAt = new Date(
+            Date.now() + 24 * 60 * 60 * 1000,
+          ).toISOString();
+          await supabaseClient
+            .from("doctor_patient_consent")
+            .insert({
+              doctor_id: doctorId,
+              patient_id: session.user.id,
+              expires_at: expiresAt,
+            });
+        }
+        loadDoctorAccess(session.user.id);
+      }
+
+      // 5. Load & Manage Hospital Access
+      async function loadHospitalAccess(userId) {
+        const container = document.getElementById("hospitalAccessList");
+
+        const { data: hospitals } = await supabaseClient
+          .from("profiles")
+          .select("id, name")
+          .eq("role", "hospital");
+
+        const { data: consents } = await supabaseClient
+          .from("hospital_patient_consent")
+          .select("hospital_id")
+          .eq("patient_id", userId)
+          .gt("expires_at", new Date().toISOString());
+
+        container.innerHTML = "";
+
+        if (!hospitals || hospitals.length === 0) {
+          container.innerHTML =
+            '<p class="text-sm text-gray-500 italic">No hospitals registered in the network.</p>';
+          return;
+        }
+
+        hospitals.forEach((hosp) => {
+          const hasAccess = consents.find((c) => c.hospital_id === hosp.id);
+          const div = document.createElement("div");
+          div.className =
+            "flex justify-between items-center p-3 bg-gray-50 rounded-lg border";
+          div.innerHTML = `
+          <span class="font-medium text-sm">🏥 ${hosp.name}</span>
+          <button class="px-3 py-1 rounded text-xs font-bold ${hasAccess ? "bg-red-100 text-red-700 hover:bg-red-200" : "bg-green-100 text-green-700 hover:bg-green-200"} transition" 
+                  onclick="toggleHospitalAccess('${hosp.id}', ${!!hasAccess})">
+            ${hasAccess ? "Revoke Access" : "Grant Access"}
+          </button>
+        `;
+          container.appendChild(div);
+        });
+      }
+
+      async function toggleHospitalAccess(hospitalId, currentlyHasAccess) {
+        const {
+          data: { session },
+        } = await supabaseClient.auth.getSession();
+
+        if (currentlyHasAccess) {
+          await supabaseClient
+            .from("hospital_patient_consent")
+            .delete()
+            .eq("hospital_id", hospitalId)
+            .eq("patient_id", session.user.id);
+        } else {
+          const expiresAt = new Date(
+            Date.now() + 24 * 60 * 60 * 1000,
+          ).toISOString();
+          await supabaseClient
+            .from("hospital_patient_consent")
+            .insert({
+              hospital_id: hospitalId,
+              patient_id: session.user.id,
+              expires_at: expiresAt,
+            });
+        }
+        loadHospitalAccess(session.user.id);
+      }
+
+      // Start everything when the page loads
+      checkAuthAndLoadData();
+    </script>
+  </body>
+</html>

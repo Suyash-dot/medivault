@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediVault — Your Medical Records, In Your Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --lavender: #8d6b94;
+        --beige: #f3dfc1;
+        --dark-blue: #172a3a;
+        --teal: #004346;
+        --mint: #f4fffd;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Cormorant Garamond", serif;
+      }
+
+      .hero-bg {
+        background-image: url("https://images.unsplash.com/photo-1504813184591-01572f98c85f?auto=format&fit=crop&w=1920&q=80");
+        background-size: cover;
+        background-position: center;
+      }
+
+      .navbar-glass {
+        background: rgba(23, 42, 58, 0.72);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(141, 107, 148, 0.18);
+      }
+
+      .role-card {
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+      .role-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 24px 48px rgba(23, 42, 58, 0.18);
+      }
+
+      .btn-hero {
+        transition:
+          background-color 0.25s ease,
+          color 0.25s ease,
+          transform 0.2s ease;
+      }
+      .btn-hero:hover {
+        transform: translateY(-2px);
+      }
+
+      .divider-line {
+        width: 60px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--lavender), var(--teal));
+      }
+      .icon-circle {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.25rem;
+      }
+
+      .roles-section {
+        background-color: var(--beige);
+        background-image:
+          radial-gradient(
+            circle at 20% 50%,
+            rgba(141, 107, 148, 0.07) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(0, 67, 70, 0.07) 0%,
+            transparent 55%
+          );
+      }
+    </style>
+  </head>
+  <body class="m-0 p-0">
+    <nav
+      class="navbar-glass fixed top-0 left-0 right-0 z-50 px-6 md:px-12 py-4 flex items-center justify-between"
+    >
+      <a href="index.html" class="flex items-center gap-2 no-underline">
+        <span
+          class="text-2xl font-bold text-white"
+          style="
+            font-family: &quot;Cormorant Garamond&quot;, serif;
+            letter-spacing: 0.04em;
+          "
+        >
+          Medi<span style="color: #8d6b94">Vault</span>
+        </span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8">
+        <a
+          href="#roles"
+          class="text-sm font-medium text-white/75 hover:text-white transition-colors duration-200"
+          >About</a
+        >
+        <a
+          href="#reliability"
+          class="text-sm font-medium text-white/75 hover:text-white transition-colors duration-200"
+          >Features</a
+        >
+        <a
+          href="#help"
+          class="text-sm font-medium text-white/75 hover:text-white transition-colors duration-200"
+          >Help</a
+        >
+        <a
+          href="login.html"
+          class="text-sm font-semibold px-5 py-2 rounded-full border border-[#8D6B94] text-[#8D6B94] hover:bg-[#8D6B94] hover:text-white transition-all duration-250"
+        >
+          Login
+        </a>
+      </div>
+
+      <div class="flex md:hidden items-center gap-4">
+        <a
+          href="login.html"
+          class="text-sm font-semibold px-4 py-2 rounded-full border border-[#8D6B94] text-[#8D6B94] hover:bg-[#8D6B94] hover:text-white transition-all duration-250"
+        >
+          Login
+        </a>
+      </div>
+    </nav>
+
+    <section
+      class="hero-bg h-screen flex flex-col items-center justify-center relative overflow-hidden"
+    >
+      <div class="absolute inset-0 bg-[#172A3A]/60"></div>
+      <div
+        class="absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-10"
+        style="
+          background: radial-gradient(circle, #8d6b94, transparent 70%);
+          filter: blur(60px);
+        "
+      ></div>
+      <div
+        class="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full opacity-10"
+        style="
+          background: radial-gradient(circle, #004346, transparent 70%);
+          filter: blur(60px);
+        "
+      ></div>
+
+      <div
+        class="relative z-10 flex flex-col items-center text-center px-6 max-w-4xl mx-auto"
+      >
+        <div
+          class="mb-6 px-4 py-1.5 rounded-full border border-[#8D6B94]/50 bg-[#8D6B94]/10 text-[#F3DFC1] text-xs font-medium uppercase tracking-widest"
+        >
+          Unified · Organized · Interoperable
+        </div>
+
+        <h1
+          class="text-5xl md:text-7xl font-light text-white leading-tight mb-6"
+          style="letter-spacing: -0.01em"
+        >
+          Your Medical Records.<br />
+          <span style="color: #f3dfc1; font-weight: 600">In Your Control.</span>
+        </h1>
+
+        <p
+          class="text-base md:text-lg text-white/70 max-w-xl mb-8 leading-relaxed font-light"
+        >
+          MediVault gives patients, doctors, and hospitals a unified platform to
+          store, access, and manage medical documents — all in one place.
+        </p>
+
+        <a
+          href="register.html"
+          class="btn-hero px-8 py-3.5 rounded-full text-sm font-semibold text-[#172A3A] bg-[#F3DFC1] hover:bg-white"
+        >
+          Register
+        </a>
+      </div>
+    </section>
+
+    <section
+      id="roles"
+      class="roles-section min-h-screen flex flex-col items-center justify-center px-6 py-16"
+    >
+      <div class="text-center mb-14">
+        <p
+          class="text-xs font-medium uppercase tracking-widest text-[#8D6B94] mb-3"
+        >
+          Choose your role
+        </p>
+        <h2
+          class="text-4xl md:text-5xl font-semibold text-[#172A3A] leading-snug mb-4"
+        >
+          One Platform,<br />Three Perspectives
+        </h2>
+        <div class="divider-line mx-auto"></div>
+        <p
+          class="text-sm text-[#172A3A]/60 mt-4 max-w-md mx-auto leading-relaxed"
+        >
+          Each role is tailored with the right tools, permissions, and
+          dashboards to match how you interact with healthcare records.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
+        <div
+          class="role-card bg-white rounded-2xl shadow-lg p-8 flex flex-col items-start border border-[#F3DFC1]"
+        >
+          <div class="icon-circle bg-[#F3DFC1]">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#8D6B94"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+          <h3 class="text-2xl font-semibold text-[#172A3A] mb-2">Patient</h3>
+          <div
+            class="divider-line mb-4"
+            style="background: linear-gradient(90deg, #8d6b94, #f3dfc1)"
+          ></div>
+          <p class="text-sm text-[#172A3A]/65 leading-relaxed mb-6 flex-1">
+            View your complete medical history, download lab reports, share
+            records with doctors, and control who has access — all from one
+            place.
+          </p>
+          <ul class="text-xs text-[#172A3A]/55 space-y-1.5 mb-8 w-full">
+            <li class="flex items-center gap-2">
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-[#8D6B94] inline-block shrink-0"
+              ></span
+              >View & download health records
+            </li>
+            <li class="flex items-center gap-2">
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-[#8D6B94] inline-block shrink-0"
+              ></span
+              >Manage sharing permissions
+            </li>
+            <li class="flex items-center gap-2">
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-[#8D6B94] inline-block shrink-0"
+              ></span
+              >Appointment history & prescriptions
+            </li>
+          </ul>
+          <a
+            href="login.html"
+            class="w-full text-center py-3 rounded-xl bg-[#8D6B94] text-white text-sm font-semibold hover:bg-[#7a5a80] transition-colors duration-200"
+          >
+            Login as Patient →
+          </a>
+        </div>
+
+        <div
+          class="role-card bg-[#172A3A] rounded-2xl shadow-xl p-8 flex flex-col items-start border border-[#004346] relative overflow-hidden"
+          style="transform: scale(1.03)"
+        >
+          <div
+            class="absolute -top-8 -right-8 w-40 h-40 rounded-full opacity-20"
+            style="
+              background: radial-gradient(circle, #8d6b94, transparent 70%);
+            "
+          ></div>
+          <div
+            class="absolute bottom-0 left-0 right-0 h-1 bg-linear-to-r from-[#8D6B94] to-[#004346]"
+          ></div>
+          <div class="icon-circle bg-[#004346]/60 border border-[#004346]">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#F3DFC1"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </div>
+          <span
+            class="absolute top-6 right-6 text-xs bg-[#8D6B94]/20 text-[#8D6B94] border border-[#8D6B94]/30 px-2.5 py-1 rounded-full font-medium"
+            >Most Used</span
+          >
+          <h3 class="text-2xl font-semibold text-white mb-2">Doctor</h3>
+          <div class="divider-line mb-4"></div>
+          <p class="text-sm text-white/60 leading-relaxed mb-6 flex-1">
+            Access patient-approved records instantly, write and attach
+            prescriptions digitally, collaborate with specialists, and maintain
+            a patient portfolio.
+          </p>
+          <ul class="text-xs text-white/45 space-y-1.5 mb-8 w-full">
+            <li class="flex items-center gap-2">
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-[#8D6B94] inline-block shrink-0"
+              ></span
+              >Access consented patient records
+            </li>
+            <li class="flex items-center gap-2">
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-[#8D6B94] inline-block shrink-0"
+              ></span
+              >Write & sign digital prescriptions
+            </li>
+            <li class="flex items-center gap-2">
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-[#8D6B94] inline-block shrink-0"
+              ></span
+              >Collaborate with specialists
+            </li>
+          </ul>
+          <a
+            href="login.html"
+            class="w-full text-center py-3 rounded-xl bg-[#8D6B94] text-white text-sm font-semibold hover:bg-[#7a5a80] transition-colors duration-200"
+          >
+            Login as Doctor →
+          </a>
+        </div>
+
+        <div
+          class="role-card bg-white rounded-2xl shadow-lg p-8 flex flex-col items-start border border-[#F3DFC1]"
+        >
+          <div class="icon-circle bg-[#004346]/10">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#004346"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M12 8v8M8 12h8" />
+            </svg>
+          </div>
+          <h3 class="text-2xl font-semibold text-[#172A3A] mb-2">Hospital</h3>
+          <div
+            class="divider-line mb-4"
+            style="background: linear-gradient(90deg, #004346, #8d6b94)"
+          ></div>
+          <p class="text-sm text-[#172A3A]/65 leading-relaxed mb-6 flex-1">
+            Manage institutional records at scale, onboard medical staff,
+            generate reports, and integrate with existing hospital information
+            systems.
+          </p>
+          <ul class="text-xs text-[#172A3A]/55 space-y-1.5 mb-8 w-full">
+            <li class="flex items-center gap-2">
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-[#004346] inline-block shrink-0"
+              ></span
+              >Institutional record management
+            </li>
+            <li class="flex items-center gap-2">
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-[#004346] inline-block shrink-0"
+              ></span
+              >Staff onboarding & permissions
+            </li>
+            <li class="flex items-center gap-2">
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-[#004346] inline-block shrink-0"
+              ></span
+              >Report generation
+            </li>
+          </ul>
+          <a
+            href="login.html"
+            class="w-full text-center py-3 rounded-xl bg-[#004346] text-white text-sm font-semibold hover:bg-[#00595e] transition-colors duration-200"
+          >
+            Login as Hospital →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="reliability" class="bg-[#172A3A] py-16 px-6">
+      <div class="max-w-5xl mx-auto text-center">
+        <p
+          class="text-xs font-medium uppercase tracking-widest text-[#8D6B94] mb-3"
+        >
+          Built with care
+        </p>
+        <h2
+          class="text-3xl md:text-4xl font-semibold text-white mb-4"
+          style="font-family: &quot;Cormorant Garamond&quot;, serif"
+        >
+          Designed for reliability and ease of use
+        </h2>
+        <p class="text-sm text-white/60 leading-relaxed max-w-xl mx-auto">
+          MediVault focuses on providing a smooth and organized experience for
+          managing medical records, making it easier for patients, doctors, and
+          hospitals to stay connected.
+        </p>
+      </div>
+    </section>
+
+    <footer id="help" class="bg-[#0f1e2a] py-10 px-6">
+      <div
+        class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6"
+      >
+        <span
+          class="text-xl font-semibold text-white"
+          style="
+            font-family: &quot;Cormorant Garamond&quot;, serif;
+            letter-spacing: 0.04em;
+          "
+        >
+          Medi<span style="color: #8d6b94">Vault</span>
+        </span>
+        <div class="flex gap-8">
+          <a
+            href="#"
+            class="text-xs text-white/40 hover:text-white/70 transition-colors"
+            >Help Center</a
+          >
+          <a
+            href="#"
+            class="text-xs text-white/40 hover:text-white/70 transition-colors"
+            >Contact</a
+          >
+        </div>
+        <p class="text-xs text-white/25">
+          © 2026 MediVault. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

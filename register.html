@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediVault — Register</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --patient-primary: #004346;
+        --patient-accent: #006b70;
+        --patient-muted: #7fa89a;
+        --patient-soft: #8d6b94;
+        --doctor-primary: #003366;
+        --doctor-accent: #0055aa;
+        --doctor-muted: #6b9eb8;
+        --doctor-bright: #1a7fbf;
+        --hospital-primary: #5b1a1a;
+        --hospital-accent: #a03030;
+        --hospital-muted: #b87878;
+        --hospital-bright: #c84b4b;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: linear-gradient(
+          145deg,
+          #f0f6ff 0%,
+          #eaf5f2 40%,
+          #f6eef0 100%
+        );
+        min-height: 100vh;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 900px 700px at 5% 15%,
+            rgba(127, 168, 154, 0.1) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 700px 600px at 95% 85%,
+            rgba(107, 158, 184, 0.09) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 500px 500px at 50% 50%,
+            rgba(184, 120, 120, 0.06) 0%,
+            transparent 65%
+          );
+        pointer-events: none;
+        z-index: 0;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: radial-gradient(
+          circle,
+          rgba(0, 40, 80, 0.05) 1px,
+          transparent 1px
+        );
+        background-size: 30px 30px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .topnav {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px 28px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #003366, #004346);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .brand-name {
+        font-family: "Playfair Display", serif;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #003366;
+      }
+      .brand-name span {
+        color: #1a7fbf;
+      }
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #003366;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 7px 14px;
+        border-radius: 8px;
+        transition:
+          background 0.2s,
+          gap 0.2s;
+      }
+      .back-link:hover {
+        background: rgba(0, 51, 102, 0.07);
+        gap: 9px;
+      }
+
+      .hero {
+        text-align: center;
+        padding: 40px 20px 0;
+        position: relative;
+        z-index: 1;
+      }
+      .hero-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(0, 51, 102, 0.12);
+        border-radius: 99px;
+        padding: 5px 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #003366;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+      .hero h1 {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        font-weight: 600;
+        color: #0a1f3d;
+        line-height: 1.2;
+        margin-bottom: 12px;
+      }
+      .hero p {
+        font-size: 0.95rem;
+        color: #6b8faa;
+        max-width: 440px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+
+      .tab-wrapper {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+        padding: 36px 20px 0;
+      }
+      .tab-bar {
+        display: flex;
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(180, 210, 230, 0.5);
+        border-radius: 16px;
+        padding: 5px;
+        gap: 4px;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 4px 20px rgba(0, 40, 100, 0.08);
+      }
+      .tab-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        border-radius: 12px;
+        border: none;
+        background: transparent;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #6b8faa;
+        cursor: pointer;
+        transition: all 0.25s;
+        white-space: nowrap;
+      }
+      .tab-btn:hover {
+        color: #0a1f3d;
+        background: rgba(255, 255, 255, 0.5);
+      }
+      .tab-btn.active-patient {
+        background: linear-gradient(135deg, #004346, #006b70);
+        color: white;
+        box-shadow: 0 4px 16px rgba(0, 67, 70, 0.3);
+      }
+      .tab-btn.active-doctor {
+        background: linear-gradient(135deg, #003366, #0055aa);
+        color: white;
+        box-shadow: 0 4px 16px rgba(0, 51, 102, 0.3);
+      }
+      .tab-btn.active-hospital {
+        background: linear-gradient(135deg, #5b1a1a, #a03030);
+        color: white;
+        box-shadow: 0 4px 16px rgba(91, 26, 26, 0.3);
+      }
+
+      .panels-area {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+        padding: 28px 20px 50px;
+      }
+      .panel {
+        display: block;
+        width: 100%;
+        max-width: 460px;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 20px;
+        border: 1px solid rgba(200, 224, 218, 0.5);
+        overflow: hidden;
+        box-shadow:
+          0 4px 6px -1px rgba(0, 40, 80, 0.06),
+          0 20px 60px -8px rgba(0, 40, 80, 0.12);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.4s ease;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          0 8px 16px -2px rgba(0, 40, 80, 0.1),
+          0 30px 80px -10px rgba(0, 40, 80, 0.16);
+      }
+
+      .card-stripe-patient {
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          #004346 0%,
+          #8d6b94 50%,
+          #7fa89a 100%
+        );
+        transition: background 0.3s;
+      }
+      .card-stripe-doctor {
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          #003366 0%,
+          #1a7fbf 50%,
+          #6b9eb8 100%
+        );
+        transition: background 0.3s;
+      }
+      .card-stripe-hospital {
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          #5b1a1a 0%,
+          #c84b4b 50%,
+          #b87878 100%
+        );
+        transition: background 0.3s;
+      }
+
+      .card-body {
+        padding: 32px 36px 36px;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 28px;
+      }
+
+      .icon-ring {
+        position: relative;
+        display: inline-flex;
+        margin-bottom: 18px;
+      }
+      .icon-ring::after {
+        content: "";
+        position: absolute;
+        inset: -7px;
+        border-radius: 999px;
+        border: 2px solid;
+        animation: pulse-ring 2.5s ease-in-out infinite;
+      }
+      .icon-ring-patient::after {
+        border-color: rgba(0, 107, 112, 0.2);
+      }
+      .icon-ring-doctor::after {
+        border-color: rgba(0, 85, 170, 0.2);
+      }
+      .icon-ring-hospital::after {
+        border-color: rgba(160, 48, 48, 0.2);
+      }
+
+      @keyframes pulse-ring {
+        0%,
+        100% {
+          opacity: 0.4;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.08);
+        }
+      }
+
+      .icon-box {
+        width: 68px;
+        height: 68px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .icon-box-patient {
+        background: linear-gradient(135deg, #e8f5f5 0%, #edf0f8 100%);
+      }
+      .icon-box-doctor {
+        background: linear-gradient(135deg, #e8f0fa 0%, #edf6ff 100%);
+      }
+      .icon-box-hospital {
+        background: linear-gradient(135deg, #fae8e8 0%, #fff0f0 100%);
+      }
+
+      .card-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.65rem;
+        font-weight: 600;
+        line-height: 1.2;
+        margin-bottom: 7px;
+        transition: color 0.3s;
+      }
+      .card-title-patient {
+        color: #004346;
+      }
+      .card-title-doctor {
+        color: #003366;
+      }
+      .card-title-hospital {
+        color: #5b1a1a;
+      }
+
+      .card-subtitle {
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1.5;
+        transition: color 0.3s;
+      }
+      .card-subtitle-patient {
+        color: #7fa89a;
+      }
+      .card-subtitle-doctor {
+        color: #6b9eb8;
+      }
+      .card-subtitle-hospital {
+        color: #b87878;
+      }
+
+      .fields {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .field-label {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #0a1f3d;
+        margin-bottom: 6px;
+        letter-spacing: 0.01em;
+        transition: color 0.3s;
+      }
+      .field-group {
+        position: relative;
+      }
+      .field-input {
+        width: 100%;
+        padding: 13px 16px;
+        border-radius: 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9375rem;
+        color: #0a1f3d;
+        outline: none;
+        transition:
+          border-color 0.25s,
+          box-shadow 0.25s,
+          background 0.25s;
+        background: rgba(248, 252, 255, 0.9);
+        border: 1.5px solid rgba(0, 51, 102, 0.14);
+      }
+      .field-input::placeholder {
+        color: #9ab8c8;
+      }
+
+      .field-input:focus {
+        background: #fff;
+        border-color: #003366;
+        box-shadow: 0 0 0 4px rgba(0, 51, 102, 0.1);
+      }
+
+      .btn-login {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition:
+          background 0.3s,
+          transform 0.2s,
+          box-shadow 0.2s;
+        color: white;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn-login:hover {
+        transform: translateY(-1px);
+      }
+      .btn-login:active {
+        transform: translateY(0);
+      }
+
+      .btn-patient {
+        background: linear-gradient(135deg, #004346 0%, #006b70 100%);
+        box-shadow: 0 4px 20px rgba(0, 67, 70, 0.35);
+      }
+      .btn-doctor {
+        background: linear-gradient(135deg, #003366 0%, #0055aa 100%);
+        box-shadow: 0 4px 20px rgba(0, 51, 102, 0.35);
+      }
+      .btn-hospital {
+        background: linear-gradient(135deg, #5b1a1a 0%, #a03030 100%);
+        box-shadow: 0 4px 20px rgba(91, 26, 26, 0.35);
+      }
+
+      .register-text {
+        text-align: center;
+        margin-top: 24px;
+        font-size: 0.875rem;
+        color: #6b8faa;
+      }
+      .register-link {
+        font-weight: 600;
+        text-decoration: none;
+        padding-bottom: 1px;
+        color: #003366;
+        border-bottom: 1.5px solid rgba(0, 51, 102, 0.25);
+        transition: border-color 0.2s;
+      }
+      .register-link:hover {
+        border-color: #003366;
+      }
+
+      #messageBox {
+        text-align: center;
+        font-size: 0.875rem;
+        font-weight: 500;
+        min-height: 20px;
+        margin-top: 14px;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(22px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-in {
+        animation: fadeUp 0.55s ease both;
+      }
+      .d1 {
+        animation-delay: 0.04s;
+      }
+      .d2 {
+        animation-delay: 0.1s;
+      }
+      .d3 {
+        animation-delay: 0.17s;
+      }
+      .d4 {
+        animation-delay: 0.24s;
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="topnav animate-in d1">
+      <a href="index.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path
+            d="M10 12L6 8L10 4"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Back to Home
+      </a>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="17" height="17" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M8 2v12M2 8h12"
+              stroke="white"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <span class="brand-name">Medi<span>Vault</span></span>
+      </div>
+    </nav>
+
+    <div class="hero animate-in d2">
+      <div class="hero-tag">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <circle cx="5" cy="5" r="4" fill="#003366" opacity="0.7" />
+        </svg>
+        Get Started
+      </div>
+      <h1>Create your MediVault Account</h1>
+      <p>Choose your portal below to set up your profile and dashboard</p>
+    </div>
+
+    <div class="tab-wrapper animate-in d3">
+      <div class="tab-bar">
+        <button
+          class="tab-btn active-patient"
+          id="tab-patient"
+          onclick="switchTab('patient')"
+        >
+          Patient
+        </button>
+        <button class="tab-btn" id="tab-doctor" onclick="switchTab('doctor')">
+          Doctor
+        </button>
+        <button
+          class="tab-btn"
+          id="tab-hospital"
+          onclick="switchTab('hospital')"
+        >
+          Hospital
+        </button>
+      </div>
+    </div>
+
+    <div class="panels-area animate-in d4">
+      <div class="panel">
+        <div class="card">
+          <div id="card-stripe" class="card-stripe-patient"></div>
+          <div class="card-body">
+            <div class="card-header">
+              <div
+                id="icon-patient"
+                class="icon-ring icon-ring-patient"
+                style="display: inline-flex"
+              >
+                <div class="icon-box icon-box-patient">
+                  <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+                    <circle
+                      cx="17"
+                      cy="10"
+                      r="5.5"
+                      fill="#004346"
+                      opacity="0.9"
+                    />
+                    <path
+                      d="M6 28c0-6.075 4.925-11 11-11s11 4.925 11 11"
+                      stroke="#004346"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      fill="none"
+                      opacity="0.85"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <div
+                id="icon-doctor"
+                class="icon-ring icon-ring-doctor"
+                style="display: none"
+              >
+                <div class="icon-box icon-box-doctor">
+                  <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+                    <circle cx="17" cy="9" r="5" fill="#003366" opacity="0.9" />
+                    <path
+                      d="M7 26c0-5.523 4.477-10 10-10s10 4.477 10 10"
+                      stroke="#003366"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      fill="none"
+                      opacity="0.8"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <div
+                id="icon-hospital"
+                class="icon-ring icon-ring-hospital"
+                style="display: none"
+              >
+                <div class="icon-box icon-box-hospital">
+                  <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+                    <rect
+                      x="5"
+                      y="10"
+                      width="24"
+                      height="20"
+                      rx="2"
+                      fill="#5B1A1A"
+                      opacity="0.15"
+                    />
+                    <rect
+                      x="5"
+                      y="10"
+                      width="24"
+                      height="20"
+                      rx="2"
+                      stroke="#5B1A1A"
+                      stroke-width="1.8"
+                      fill="none"
+                      opacity="0.9"
+                    />
+                    <path
+                      d="M17 15v8M13 19h8"
+                      stroke="#C84B4B"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+
+              <h2 id="card-title" class="card-title card-title-patient">
+                Register as Patient
+              </h2>
+              <p id="card-subtitle" class="card-subtitle card-subtitle-patient">
+                Create your personal health profile
+              </p>
+            </div>
+
+            <form id="registerForm" class="fields">
+              <input type="hidden" id="role" value="patient" />
+
+              <div>
+                <label id="label-name" class="field-label" for="name"
+                  >Full Name</label
+                >
+                <div class="field-group">
+                  <input
+                    class="field-input"
+                    type="text"
+                    id="name"
+                    required
+                    placeholder="e.g. Priya Sharma"
+                    autocomplete="name"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label id="label-email" class="field-label" for="email"
+                  >Email Address</label
+                >
+                <div class="field-group">
+                  <input
+                    class="field-input"
+                    type="email"
+                    id="email"
+                    required
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label id="label-pw" class="field-label" for="password"
+                  >Password</label
+                >
+                <div class="field-group">
+                  <input
+                    class="field-input"
+                    type="password"
+                    id="password"
+                    required
+                    placeholder="Create a password"
+                    autocomplete="new-password"
+                  />
+                </div>
+              </div>
+
+              <div id="messageBox"></div>
+
+              <button
+                type="submit"
+                id="submitBtn"
+                class="btn-login btn-patient"
+              >
+                <span>Register as Patient</span>
+                <svg width="17" height="17" viewBox="0 0 17 17" fill="none">
+                  <path
+                    d="M3.5 8.5h10M9 4l4.5 4.5L9 13"
+                    stroke="white"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </form>
+
+            <p class="register-text">
+              Already have an account?
+              <a href="login.html" class="register-link">Sign in</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function switchTab(type) {
+        // 1. Update Tab styling
+        ["patient", "doctor", "hospital"].forEach((t) => {
+          document
+            .getElementById("tab-" + t)
+            .classList.remove(
+              "active-patient",
+              "active-doctor",
+              "active-hospital",
+            );
+          document.getElementById("icon-" + t).style.display = "none";
+        });
+        document.getElementById("tab-" + type).classList.add("active-" + type);
+        document.getElementById("icon-" + type).style.display = "inline-flex";
+
+        // 2. Update hidden role input for app.js
+        document.getElementById("role").value = type;
+
+        // 3. Grab DOM elements
+        const title = document.getElementById("card-title");
+        const subtitle = document.getElementById("card-subtitle");
+        const labelName = document.getElementById("label-name");
+        const inputName = document.getElementById("name");
+        const labelEmail = document.getElementById("label-email");
+        const inputEmail = document.getElementById("email");
+        const labelPw = document.getElementById("label-pw");
+        const btn = document.getElementById("submitBtn");
+        const stripe = document.getElementById("card-stripe");
+
+        // 4. Update Classes to match theme
+        title.className = `card-title card-title-${type}`;
+        subtitle.className = `card-subtitle card-subtitle-${type}`;
+        stripe.className = `card-stripe-${type}`;
+        btn.className = `btn-login btn-${type}`;
+
+        // 5. Update Text Content based on type
+        if (type === "patient") {
+          title.innerText = "Register as Patient";
+          subtitle.innerText = "Create your personal health profile";
+          labelName.innerText = "Full Name";
+          inputName.placeholder = "e.g. Priya Sharma";
+          labelEmail.innerText = "Email Address";
+          inputEmail.placeholder = "you@example.com";
+          labelPw.innerText = "Password";
+          btn.querySelector("span").innerText = "Register as Patient";
+        } else if (type === "doctor") {
+          title.innerText = "Register as Doctor";
+          subtitle.innerText = "Join the professional network";
+          labelName.innerText = "Full Name";
+          inputName.placeholder = "Dr. Rahul Mehta";
+          labelEmail.innerText = "Institutional Email";
+          inputEmail.placeholder = "doctor@hospital.org";
+          labelPw.innerText = "Password";
+          btn.querySelector("span").innerText = "Register as Doctor";
+        } else if (type === "hospital") {
+          title.innerText = "Register Hospital";
+          subtitle.innerText = "Onboard your institution";
+          labelName.innerText = "Hospital / Institution Name";
+          inputName.placeholder = "e.g. Apollo Hospital, Delhi";
+          labelEmail.innerText = "Official Email Address";
+          inputEmail.placeholder = "admin@hospital.org";
+          labelPw.innerText = "Admin Password";
+          btn.querySelector("span").innerText = "Register Hospital";
+        }
+      }
+    </script>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
